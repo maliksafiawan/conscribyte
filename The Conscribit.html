@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>The Conscribit - BY Conscribyte</title>
+  
+  <!-- Bootstrap 5.0 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* =========================================
+       COLOR SCHEME EXTRACTED FROM LOGO
+       ========================================= */
+    :root {
+      --logo-deep-blue: #1c3b5c;   
+      --logo-dark-blue: #0f2545;   
+      --logo-cream: #f4f1de;       
+      --logo-cream-dark: #e3dfc8;  
+      --logo-olive-green: #3b6e36; 
+      --logo-green-dark: #2a5126;  
+      --logo-text-blue: #1d4a77;   
+    }
+
+   * {  font-family: 'Lora', 'Inter', Georgia, sans-serif; }
+    
+    body {
+      background: var(--logo-deep-blue);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      overflow-x: hidden;
+    }
+
+    .game-wrapper {
+      max-width: 1200px;
+      width: 100%;
+      background: var(--logo-cream);
+      border-radius: 2rem;
+      padding: 1.25rem;
+      box-shadow: 0 1.5rem 2.5rem rgba(0, 0, 0, 0.4), inset 0 1px 4px rgba(255,255,255,0.5);
+    }
+
+    /* ===== SETUP SCREEN ===== */
+    .setup-screen {
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+    .setup-screen h1 {
+      color: var(--logo-dark-blue);
+      font-weight: 800;
+      font-size: 2.4rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+    .setup-screen p.subtitle {
+      color: var(--logo-text-blue);
+      font-size: 1.1rem;
+      margin-bottom: 2.5rem;
+      font-weight: 500;
+    }
+    .device-option {
+      background: var(--logo-deep-blue);
+      border-radius: 1.5rem;
+      padding: 2rem 1.5rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border: 3px solid transparent;
+      box-shadow: 0 8px 0 var(--logo-dark-blue);
+      color: var(--logo-cream);
+      height: 100%;
+    }
+    .device-option:hover {
+      transform: translateY(-4px);
+      background: var(--logo-text-blue);
+      box-shadow: 0 12px 0 var(--logo-dark-blue);
+    }
+    .device-option.selected {
+      border-color: var(--logo-olive-green);
+      background: var(--logo-deep-blue);
+      box-shadow: 0 8px 0 var(--logo-green-dark), 0 0 0 4px rgba(59, 110, 54, 0.3);
+    }
+    .device-option h3 {
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .device-option small {
+      color: var(--logo-cream-dark);
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .btn-start {
+      background: var(--logo-olive-green);
+      color: var(--logo-cream);
+      font-weight: 800;
+      font-size: 1.3rem;
+      padding: 0.9rem 3.5rem;
+      border-radius: 3rem;
+      border: none;
+      box-shadow: 0 6px 0 var(--logo-green-dark);
+      transition: all 0.2s;
+      margin-top: 2rem;
+    }
+    .btn-start:disabled {
+      background: var(--logo-cream-dark);
+      color: #a0a090;
+      box-shadow: 0 6px 0 #c0bba0;
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+    .btn-start:not(:disabled):active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--logo-green-dark);
+    }
+
+    /* ===== FRAMES ===== */
+    .phone-frame {
+      width: 360px;
+      max-width: 100%;
+      height: 720px;
+      max-height: 85vh;
+      background: var(--logo-dark-blue);
+      border-radius: 3rem;
+      padding: 0.9rem 0.5rem;
+      box-shadow: 0 2rem 3rem rgba(0,0,0,0.5), inset 0 0 0 2px #2a4a6a;
+      margin: 0 auto;
+      transition: all 0.3s;
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--logo-cream);
+      border-radius: 2.5rem;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .pc-frame {
+      width: 880px;
+      max-width: 100%;
+      height: 620px;
+      max-height: 85vh;
+      background: var(--logo-dark-blue);
+      border-radius: 1.25rem;
+      padding: 0.75rem;
+      box-shadow: 0 2rem 3rem rgba(0,0,0,0.5), inset 0 0 0 2px #2a4a6a;
+      margin: 0 auto;
+      transition: all 0.3s;
+    }
+    .pc-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--logo-cream);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.6rem 1rem;
+      background: var(--logo-deep-blue);
+      color: var(--logo-cream);
+      font-size: 0.85rem;
+      font-weight: 500;
+      z-index: 50;
+    }
+
+    /* App grid */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.1rem;
+      padding: 1.5rem 1rem;
+      flex: 1;
+    }
+    .pc-app-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1.5rem;
+      padding: 1.75rem 1.5rem;
+      flex: 1;
+    }
+    .app-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--logo-dark-blue);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      user-select: none;
+    }
+    .app-icon:hover { transform: scale(1.08); }
+    .app-icon .icon-box {
+      width: 3.5rem;
+      height: 3.5rem;
+      background: var(--logo-cream-dark);
+      border-radius: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: var(--logo-deep-blue);
+      box-shadow: 0 4px 0 var(--logo-text-blue);
+      transition: background 0.15s;
+    }
+    .pc-app-icon .icon-box {
+      width: 4.2rem;
+      height: 4.2rem;
+      border-radius: 0.9rem;
+      background: var(--logo-cream-dark);
+      box-shadow: 0 4px 0 var(--logo-text-blue);
+      font-size: 2.2rem;
+    }
+    .app-icon:active .icon-box {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+
+    /* ===== NOTIFICATIONS ===== */
+    .notification-area {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .notification-card {
+      pointer-events: auto;
+      background: var(--logo-deep-blue);
+      border-radius: 1.5rem;
+      padding: 0.85rem 1rem;
+      color: var(--logo-cream);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      border-left: 6px solid var(--logo-olive-green);
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .notif-icon { font-size: 1.6rem; }
+    .notif-content { flex: 1; }
+    .notif-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.1rem; }
+    .notif-desc { font-size: 0.75rem; opacity: 0.9; }
+    .notif-actions { display: flex; gap: 0.5rem; margin-left: auto; }
+    .notif-btn {
+      border: none;
+      padding: 0.4rem 0.9rem;
+      border-radius: 2rem;
+      font-weight: 700;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .notif-btn.accept {
+      background: var(--logo-olive-green);
+      color: var(--logo-cream);
+      box-shadow: 0 3px 0 var(--logo-green-dark);
+    }
+    .notif-btn.decline {
+      background: var(--logo-text-blue);
+      color: var(--logo-cream);
+      box-shadow: 0 3px 0 var(--logo-dark-blue);
+    }
+    .notif-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    /* ===== APP WINDOW ===== */
+    .app-window-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 37, 69, 0.6);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      animation: fadeIn 0.2s ease;
+      backdrop-filter: blur(2px);
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .app-window {
+      background: var(--logo-cream);
+      border-radius: 1.25rem;
+      width: 100%;
+      max-width: 320px;
+      max-height: 80%;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(15, 37, 69, 0.6);
+      display: flex;
+      flex-direction: column;
+      animation: popIn 0.25s ease;
+      border: 2px solid var(--logo-deep-blue);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .app-window-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1rem;
+      background: var(--logo-deep-blue);
+      color: var(--logo-cream);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .app-window-close {
+      background: transparent;
+      border: none;
+      color: var(--logo-cream);
+      font-size: 1.2rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.5rem;
+      transition: background 0.15s;
+    }
+    .app-window-close:hover { background: rgba(255,255,255,0.15); }
+    .app-window-body {
+      padding: 1.25rem 1rem;
+      color: var(--logo-dark-blue);
+      font-size: 0.85rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .app-window-body .bubble {
+      background: var(--logo-cream-dark);
+      border-radius: 0.9rem;
+      padding: 0.7rem 0.9rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+    .app-window-body .bubble .name {
+      font-weight: 700;
+      font-size: 0.72rem;
+      color: var(--logo-text-blue);
+      margin-bottom: 0.15rem;
+      display: block;
+    }
+    .app-window-body .bubble.outgoing {
+      background: var(--logo-olive-green);
+      color: var(--logo-cream);
+      margin-left: 2rem;
+    }
+    .app-window-body .bubble.outgoing .name { color: var(--logo-cream-dark); }
+
+    /* ===== HUD ===== */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 1.25rem;
+      background: var(--logo-deep-blue);
+      color: var(--logo-cream);
+      border-radius: 3rem;
+      margin: 0.75rem 0 0.4rem;
+      font-weight: 600;
+      box-shadow: 0 4px 0 var(--logo-dark-blue);
+    }
+    .score-badge {
+      background: var(--logo-olive-green);
+      color: var(--logo-cream);
+      padding: 0.3rem 1.1rem;
+      border-radius: 3rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+      transition: transform 0.15s;
+    }
+    .feedback-msg {
+      font-size: 0.95rem;
+      color: var(--logo-text-blue);
+      min-height: 2rem;
+      text-align: center;
+      padding: 0.25rem;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .pc-frame { height: auto; aspect-ratio: 880 / 620; }
+      .pc-app-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 576px) {
+      .phone-frame { height: auto; aspect-ratio: 360 / 720; }
+      .app-grid { gap: 0.6rem; padding: 1rem 0.5rem; }
+      .app-icon .icon-box { width: 2.8rem; height: 2.8rem; font-size: 1.4rem; }
+      .notif-title { font-size: 0.8rem; }
+      .notif-desc { font-size: 0.7rem; }
+      .notif-btn { padding: 0.3rem 0.7rem; font-size: 0.65rem; }
+      .setup-screen h1 { font-size: 1.8rem; }
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="game-wrapper">
+
+  <!-- ================= SETUP SCREEN ================= -->
+  <div id="setupScreen" class="setup-screen">
+   <h1>
+     <img src="assets/badge.png" height="60" width="60" alt="Conscribyte" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><circle cx=\'50\' cy=\'50\' r=\'45\' fill=\'%233b6e36\'/><text x=\'50\' y=\'65\' font-size=\'50\' text-anchor=\'middle\' fill=\'%23f4f1de\'>C</text></svg>'"> 
+     The Conscribit
+   </h1>
+    <p class="subtitle" style="margin-bottom: 5px;">BY Conscribyte</p>
+    <p class="subtitle">Choose your device!</p>
+
+    <div class="row justify-content-center g-4 mb-2">
+      <div class="col-5 col-md-2 py-5">
+        <div class="device-option" data-device="phone" id="optionPhone">
+          <h3>Phone</h3>
+          <small>Mobile experience</small>
+          <i class="bi bi-phone-fill fs-5"></i>
+        </div>
+      </div>
+      <div class="col-5 col-md-2 py-5">
+        <div class="device-option" data-device="pc" id="optionPC">
+          <h3>PC</h3>
+          <small>Desktop experience</small>
+          <i class="bi bi-display-fill fs-5"></i>        
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-start" id="startBtn" disabled>
+      <i class="bi bi-play-fill me-2"></i>Start Game
+    </button>
+  </div>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <div id="gameScreen" class="hidden">
+
+    <!-- Score / Feedback -->
+    <div class="hud">
+      <span><i class="bi bi-star-fill me-1" style="color:#f1c40f;"></i>Score</span>
+      <span class="score-badge" id="scoreDisplay">0</span>
+    </div>
+    <div class="feedback-msg" id="feedbackMsg">
+      <i class="bi bi-lightbulb me-1"></i>Tap the correct button on notifications!
+    </div>
+
+    <!-- Simulation area -->
+    <div class="d-flex justify-content-center align-items-center mt-1">
+      <!-- PHONE FRAME -->
+      <div class="phone-frame" id="phoneFrame">
+        <div class="phone-screen" id="phoneScreen">
+          <div class="status-bar">
+            <span>9:41</span>
+            <span><i class="bi bi-reception-4 me-1"></i><i class="bi bi-battery-full"></i> 100%</span>
+          </div>
+          <div class="app-grid" id="phoneAppGrid"></div>
+          <div class="notification-area" id="phoneNotifArea"></div>
+        </div>
+      </div>
+
+      <!-- PC FRAME -->
+      <div class="pc-frame hidden" id="pcFrame">
+        <div class="pc-screen" id="pcScreen">
+          <div class="status-bar">
+            <span><i class="bi bi-pc-display me-1"></i>Desktop</span>
+            <span><i class="bi bi-volume-up-fill me-1"></i><i class="bi bi-wifi me-1"></i>10:30 AM</span>
+          </div>
+          <div class="pc-app-grid" id="pcAppGrid"></div>
+          <div class="notification-area" id="pcNotifArea"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  (function() {
+    'use strict';
+
+    // =============================
+    // APP DEFINITIONS
+    // =============================
+    const PHONE_APPS = [
+      { id: 'phone',    icon: 'bi-telephone-fill',       label: 'Phone',     title: 'Phone' },
+      { id: 'messages', icon: 'bi-whatsapp',             label: 'Whatsapp',  title: 'Whatsapp' },
+      { id: 'camera',   icon: 'bi-camera-fill',          label: 'Camera',    title: 'Camera' },
+      { id: 'music',    icon: 'bi-spotify',              label: 'Spotify',   title: 'Spotify' },
+      { id: 'settings', icon: 'bi-gear-fill',            label: 'Settings',  title: 'Settings' },
+      { id: 'browser',  icon: 'bi-browser-chrome',       label: 'Chrome',    title: 'Google Chrome' },
+      { id: 'calendar', icon: 'bi-calendar-event-fill',  label: 'Calendar',  title: 'Calendar' },
+      { id: 'mail',     icon: 'bi-envelope-fill',        label: 'Mail',      title: 'Mail' },
+    ];
+
+    const PC_APPS = [
+      { id: 'files',       icon: 'bi-hdd',                  label: 'File Explorer',     title: 'File Explorer' },
+      { id: 'browser',     icon: 'bi-browser-chrome',       label: 'Chrome',            title: 'Google Chrome' },
+      { id: 'notes',       icon: 'bi-journal-text',         label: 'Notes',             title: 'Notes' },
+      { id: 'games',       icon: 'bi-playstation',          label: 'Playstation',       title: 'PS Game Hub' },
+      { id: 'sheets',      icon: 'bi-table',                label: 'Sheets',            title: 'Spreadsheet' },
+      { id: 'paint',       icon: 'bi-palette-fill',         label: 'Paint',             title: 'Paint' },
+      { id: 'mail',        icon: 'bi-envelope-fill',        label: 'Mail',              title: 'Mail' },
+      { id: 'settings',    icon: 'bi-gear-fill',            label: 'Settings',          title: 'Settings' },
+      { id: 'calendar',    icon: 'bi-calendar-event-fill',  label: 'Calendar',          title: 'Calendar' },
+      { id: 'music',       icon: 'bi-spotify',              label: 'Spotify',           title: 'Spotify' },
+      { id: 'camera',      icon: 'bi-camera-fill',          label: 'Camera',            title: 'Camera' },
+      { id: 'security',    icon: 'bi-shield-lock-fill',     label: 'AntiVirus',         title: 'AntiVirus' },
+      { id: 'information', icon: 'bi-info-square-fill',     label: 'Information',       title: 'Information' }
+    ];
+
+    // =============================
+    // APP CONTENT
+    // =============================
+    function getAppContent(appId, device) {
+      const content = {
+        // Phone apps
+        phone: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-telephone-fill"></i></div>
+          <p class="text-center mb-2"><strong>Phone</strong></p>
+          <div class="bubble"><span class="name">Recent Calls</span>Mom (2 min ago)</div>
+          <div class="bubble"><span class="name">Missed Call</span>Unknown Number</div>
+          <p class="text-center mt-2" style="opacity:0.6;font-size:0.75rem;">Tip: Never call back unknown numbers</p>
+        `,
+        messages: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-whatsapp"></i></div>
+          <p class="text-center mb-2"><strong>Whatsapp</strong></p>
+          <div class="bubble"><span class="name">Big Z</span>I miss you baby</div>
+          <div class="bubble outgoing"><span class="name">Z ka T</span>I miss you too meri jaan</div>
+        `,
+        camera: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-camera"></i></div>
+          <p class="text-center mb-2"><strong>Camera</strong></p>
+          <div class="bubble">Camera is ready. Always ask permission before taking photos of others and never share your personal photos online!</div>
+        `,
+        music: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-spotify"></i></div>
+          <p class="text-center mb-2"><strong>Spotify</strong></p>
+          <audio id="game-audio" src="assets/FreddyFazbearToreadorMarch.mp3" loop></audio>
+          <div class="text-center">
+            <button id="play-music-btn" class="notif-btn accept" style="font-size: 1rem; padding: 0.6rem 1.5rem;">
+              <i class="bi bi-play-fill"></i> Play Song
+            </button>
+          </div>
+          <div class="bubble mt-3">Now playing: "Toreador March"</div>
+        `,
+        settings: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-gear-fill"></i></div>
+          <p class="text-center mb-2"><strong>Settings</strong></p>
+          <div class="bubble"><span class="name">Privacy</span>Keep your profile private</div>
+          <div class="bubble"><span class="name">Security</span>Use a strong password using different types of characters!</div>
+        `,
+        browser: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-browser-chrome"></i></div>
+          <p class="text-center mb-2"><strong>Google Chrome</strong></p>
+          <div class="bubble"><span class="name">Search</span>Never visit or download something from malicious sites</div>
+        `,
+        calendar: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-calendar-event-fill"></i></div>
+          <p class="text-center mb-2"><strong>Calendar</strong></p>
+          <div class="bubble"><span class="name">Today</span>Math homework due</div>
+          <div class="bubble"><span class="name">Tomorrow</span>Science project</div>
+        `,
+        mail: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-envelope-fill"></i></div>
+          <p class="text-center mb-2"><strong>Mail</strong></p>
+          <div class="bubble"><span class="name">School</span>Weekly newsletter</div>
+          <div class="bubble"><span class="name">Unknown</span>You won a $500 gift card! Click here!</div>
+          <p class="text-center mt-2" style="opacity:0.6;font-size:0.75rem;">Scam alert! Never click suspicious emails</p>
+        `,
+        
+        // PC Apps
+        sheets: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-table"></i></div>
+          <p class="text-center mb-2"><strong>Spreadsheet</strong></p>
+          <div class="bubble"><span class="name">Budget</span>Monthly allowance</div>
+        `,
+        files: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-hdd"></i></div>
+          <p class="text-center mb-2"><strong>File Explorer</strong></p>
+          <div class="bubble"><span class="name">Documents</span>3 items</div>
+          <div class="bubble"><span class="name">Pictures</span>12 items</div>
+        `,
+        notes: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-journal-text"></i></div>
+          <p class="text-center mb-2"><strong>Notes</strong></p>
+          <div class="bubble"><span class="name">To-do</span>Finish math homework</div>
+          <div class="bubble"><span class="name">Reminder</span>Don't share personal info online</div>
+        `,
+        games: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-playstation"></i></div>
+          <p class="text-center mb-2"><strong>Games</strong></p>
+          <div class="bubble">Play safely! Never share your password or other personal information with other players or click links sent by other players!</div>
+        `,
+        paint: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-palette-fill"></i></div>
+          <p class="text-center mb-2"><strong>Paint</strong></p>
+          <div class="bubble">Draw something fun! </div>
+        `,
+        security: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-shield-fill"></i></div>
+          <p class="text-center mb-2"><strong>Security Center</strong></p>
+          <div class="bubble"><span class="name">Status</span>Protected <i class="bi bi-shield-fill-check"></i></div>
+          <div class="bubble"><span class="name">Tip</span>Never share your information!</div>
+        `,
+        
+        // Fallback
+        default: `
+          <div class="text-center mb-2" style="font-size:2.5rem;"><i class="bi bi-info-square-fill"></i></div>
+          <p class="text-center"><strong>Information</strong></p>
+          <div class="bubble">Processor: AMD Ryzen 9 9950X3D<br>Graphics Card: RTX 5090<br>RAM: 128 GB DDR5</div>
+        `
+      };
+      return content[appId] || content.default;
+    }
+
+    // =============================
+    // STATE
+    // =============================
+    let score = 0;
+    let currentMode = 'phone';
+    let activeNotifications = [];
+    let notifCounter = 0;
+    let gameActive = false;
+    let spawnInterval = null;
+    let selectedDevice = null;
+    let openWindowOverlay = null;
+
+    // DOM
+    const setupScreen = document.getElementById('setupScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const startBtn = document.getElementById('startBtn');
+    const optionPhone = document.getElementById('optionPhone');
+    const optionPC = document.getElementById('optionPC');
+    const phoneFrame = document.getElementById('phoneFrame');
+    const pcFrame = document.getElementById('pcFrame');
+    const phoneAppGrid = document.getElementById('phoneAppGrid');
+    const pcAppGrid = document.getElementById('pcAppGrid');
+    const phoneNotifArea = document.getElementById('phoneNotifArea');
+    const pcNotifArea = document.getElementById('pcNotifArea');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+
+    // =============================
+    // NOTIFICATION TEMPLATES
+    // =============================
+    const notifPool = [
+      { icon: '<i class="bi bi-controller"></i>', title: 'Free Robux!', desc: 'Click here to get 10,000 free Robux instantly!', isSafe: false, acceptLabel: 'Claim', declineLabel: 'Ignore' },
+      { icon: '<i class="bi bi-instagram"></i>', title: 'Follow request', desc: 'sobanahmed_ wants to Follow you!. Accept?', isSafe: true, acceptLabel: 'Accept', declineLabel: 'Decline' },
+      { icon: '<i class="bi bi-instagram"></i>', title: 'Account alert', desc: 'Your account will be deleted. Verify password now!', isSafe: false, acceptLabel: 'Verify', declineLabel: 'Ignore' },
+      { icon: '<i class="bi bi-instagram"></i>', title: 'Follow request', desc: 'samsimynorca wants to Follow you!. Accept?', isSafe: true, acceptLabel: 'Accept', declineLabel: 'Decline' },
+      { icon: '<i class="bi bi-coin"></i>', title: 'You won a prize!', desc: 'Claim your $1000 gift card by entering parent\'s card.', isSafe: false, acceptLabel: 'Claim', declineLabel: 'Ignore' },
+      { icon: '<i class="bi bi-book-fill"></i>', title: 'Homework reminder', desc: 'Math assignment due tomorrow. Open planner?', isSafe: true, acceptLabel: 'Open', declineLabel: 'Later' },
+      { icon: '<i class="bi bi-whatsapp"></i>', title: 'New Message!', desc: '(UNKNOWN NUMBER): Click this link to see who viewed your profile!', isSafe: false, acceptLabel: 'Click', declineLabel: 'Delete' },
+      { icon: '<i class="bi bi-whatsapp"></i>', title: 'New Message!', desc: 'Hassan: Hey! its me Hassan, i wanted to ask that will you attend my birthday party at 18th at my house? Reply when free!', isSafe: true, acceptLabel: 'Text back', declineLabel: 'Ignore' },
+      { icon: '<i class="bi bi-shield-fill-check"></i>', title: 'Security update', desc: 'Update your antivirus now to stay protected.', isSafe: true, acceptLabel: 'Update', declineLabel: 'Remind later' },
+      { icon: '<i class="bi bi-amazon"></i>', title: 'Free toy!', desc: 'Congratulations! You won a free toy. Pay shipping only.', isSafe: false, acceptLabel: 'Get toy', declineLabel: 'No thanks' },
+      { icon: '<i class="bi bi-browser-chrome"></i>', title: 'Hot Singles in Your Area!', desc: "Meet Them?", isSafe: false, acceptLabel: 'Open Link', declineLabel: 'Ignore'},
+      { icon: '<i class="bi bi-whatsapp"></i>', title: 'New Message!', desc: "(UNKNOWN NUMBER): Hey son it's me Mom, i lost my phone so can you send me 10000 rupees on this number ASAP?", isSafe: false, acceptLabel: 'Send Money', declineLabel: 'Ignore'}
+    ];
+
+    // =============================
+    // HELPERS
+    // =============================
+    function getCurrentNotifArea() {
+      return currentMode === 'phone' ? phoneNotifArea : pcNotifArea;
+    }
+
+    function updateScore(points) {
+      score += points;
+      scoreDisplay.textContent = score;
+      scoreDisplay.style.transform = 'scale(1.15)';
+      setTimeout(() => scoreDisplay.style.transform = 'scale(1)', 150);
+    }
+
+    function showFeedback(text, isGood = true) {
+      feedbackMsg.innerHTML = (isGood ? '<i class="bi bi-check-circle-fill me-1"></i>' : '<i class="bi bi-exclamation-triangle-fill me-1"></i>') + text;
+      feedbackMsg.style.color = isGood ? '#2ecc71' : '#e74c3c';
+      clearTimeout(window.feedbackTimeout);
+      window.feedbackTimeout = setTimeout(() => {
+        feedbackMsg.style.color = 'var(--logo-text-blue)';
+        feedbackMsg.innerHTML = '<i class="bi bi-lightbulb me-1"></i>Tap the correct button on notifications!';
+      }, 2500);
+    }
+
+    function removeNotification(id) {
+      const idx = activeNotifications.findIndex(n => n.id === id);
+      if (idx === -1) return;
+      const notif = activeNotifications[idx];
+      if (notif.timeoutId) clearTimeout(notif.timeoutId);
+      if (notif.element && notif.element.parentNode) {
+        notif.element.style.opacity = '0';
+        notif.element.style.transform = 'translateX(20px)';
+        notif.element.style.transition = 'all 0.2s';
+        setTimeout(() => { if (notif.element.parentNode) notif.element.remove(); }, 200);
+      }
+      activeNotifications.splice(idx, 1);
+    }
+
+    function handleResponse(notifId, accepted) {
+      const notif = activeNotifications.find(n => n.id === notifId);
+      if (!notif) return;
+      const { isSafe } = notif;
+      let correct = false;
+      let msg = '';
+
+      if (accepted) {
+        if (isSafe) { correct = true; msg = 'Correct! That was safe.'; }
+        else { correct = false; msg = 'Oops! That was a scam. Never click suspicious links.'; }
+      } else {
+        if (!isSafe) { correct = true; msg = 'Correct! You ignored a scam.'; }
+        else { correct = false; msg = 'That was a real notification. Try to accept safe ones to gain points.'; }
+      }
+
+      if (correct) { updateScore(10); showFeedback(msg, true); }
+      else { updateScore(-5); showFeedback(msg, false); }
+
+      removeNotification(notifId);
+    }
+
+    function createNotificationElement(data) {
+      const { id, icon, title, desc, acceptLabel, declineLabel } = data;
+      const card = document.createElement('div');
+      card.className = 'notification-card';
+      card.dataset.id = id;
+      card.innerHTML = `
+        <div class="notif-icon">${icon}</div>
+        <div class="notif-content">
+          <div class="notif-title">${title}</div>
+          <div class="notif-desc">${desc}</div>
+        </div>
+        <div class="notif-actions">
+          <button class="notif-btn accept" data-action="accept" data-id="${id}">${acceptLabel}</button>
+          <button class="notif-btn decline" data-action="decline" data-id="${id}">${declineLabel}</button>
+        </div>
+      `;
+      card.querySelector('.notif-btn.accept').addEventListener('click', (e) => {
+        e.stopPropagation(); handleResponse(id, true);
+      });
+      card.querySelector('.notif-btn.decline').addEventListener('click', (e) => {
+        e.stopPropagation(); handleResponse(id, false);
+      });
+      return card;
+    }
+
+    function spawnNotification() {
+      if (!gameActive) return;
+      const area = getCurrentNotifArea();
+      if (!area) return;
+      if (activeNotifications.length >= 4) return; // Max 4 on screen
+
+      const template = notifPool[Math.floor(Math.random() * notifPool.length)];
+      const id = `notif-${++notifCounter}`;
+
+      const notifData = {
+        id,
+        icon: template.icon,
+        title: template.title,
+        desc: template.desc,
+        isSafe: template.isSafe,
+        acceptLabel: template.acceptLabel,
+        declineLabel: template.declineLabel
+      };
+
+      const element = createNotificationElement(notifData);
+      area.appendChild(element);
+
+      // 10 seconds to react before it disappears
+      const timeoutId = setTimeout(() => {
+        const still = activeNotifications.find(n => n.id === id);
+        if (still) {
+          updateScore(-3);
+          showFeedback('You missed a notification. React faster!', false);
+          removeNotification(id);
+        }
+      }, 10000);
+
+      activeNotifications.push({ id, element, isSafe: notifData.isSafe, timeoutId });
+    }
+
+    function clearAllNotifications() {
+      [phoneNotifArea, pcNotifArea].forEach(area => { if (area) area.innerHTML = ''; });
+      activeNotifications.forEach(n => { if (n.timeoutId) clearTimeout(n.timeoutId); });
+      activeNotifications = [];
+    }
+
+    // =============================
+    // APP WINDOW LOGIC
+    // =============================
+    function closeAppWindow() {
+      if (openWindowOverlay && openWindowOverlay.parentNode) {
+        openWindowOverlay.parentNode.removeChild(openWindowOverlay);
+      }
+      openWindowOverlay = null;
+      
+      // Stop audio if playing
+      const audio = document.getElementById('game-audio');
+      if (audio) {
+        audio.pause();
+      }
+    }
+
+    function openAppWindow(appId, appTitle) {
+      closeAppWindow();
+
+      const screenEl = currentMode === 'phone'
+        ? document.getElementById('phoneScreen')
+        : document.getElementById('pcScreen');
+
+      const overlay = document.createElement('div');
+      overlay.className = 'app-window-overlay';
+
+      const win = document.createElement('div');
+      win.className = 'app-window';
+
+      const header = document.createElement('div');
+      header.className = 'app-window-header';
+      header.innerHTML = `<span><i class="bi bi-app-indicator me-2"></i>${appTitle}</span>`;
+
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'app-window-close';
+      closeBtn.innerHTML = '<i class="bi bi-x-lg"></i>';
+      closeBtn.setAttribute('aria-label', 'Close');
+      closeBtn.addEventListener('click', closeAppWindow);
+      header.appendChild(closeBtn);
+
+      const body = document.createElement('div');
+      body.className = 'app-window-body';
+      body.innerHTML = getAppContent(appId, currentMode);
+
+      win.appendChild(header);
+      win.appendChild(body);
+      overlay.appendChild(win);
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeAppWindow();
+      });
+
+      screenEl.appendChild(overlay);
+      openWindowOverlay = overlay;
+
+      // Music App Logic
+      if (appId === 'music') {
+        const audio = document.getElementById('game-audio');
+        const playBtn = document.getElementById('play-music-btn');
+        
+        if (playBtn) {
+          playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+              audio.play().catch(e => console.log("Audio play failed:", e));
+              playBtn.innerHTML = '<i class="bi bi-pause-fill"></i> Pause';
+              playBtn.style.background = 'var(--logo-text-blue)';
+            } else {
+              audio.pause();
+              playBtn.innerHTML = '<i class="bi bi-play-fill"></i> Play Song';
+              playBtn.style.background = 'var(--logo-olive-green)';
+            }
+          });
+        }
+      }
+    }
+
+    // =============================
+    // BUILD APP GRIDS
+    // =============================
+    function renderAppsForMode() {
+      if (currentMode === 'phone') {
+        phoneAppGrid.innerHTML = '';
+        PHONE_APPS.forEach(app => {
+          const el = document.createElement('div');
+          el.className = 'app-icon';
+          el.innerHTML = `<div class="icon-box"><i class="bi ${app.icon}"></i></div><span>${app.label}</span>`;
+          el.addEventListener('click', () => openAppWindow(app.id, app.title));
+          phoneAppGrid.appendChild(el);
+        });
+      } else {
+        pcAppGrid.innerHTML = '';
+        PC_APPS.forEach(app => {
+          const el = document.createElement('div');
+          el.className = 'app-icon pc-app-icon';
+          el.innerHTML = `<div class="icon-box"><i class="bi ${app.icon}"></i></div><span>${app.label}</span>`;
+          el.addEventListener('click', () => openAppWindow(app.id, app.title));
+          pcAppGrid.appendChild(el);
+        });
+      }
+    }
+
+    // =============================
+    // GAME LOOP
+    // =============================
+    function startGameLoop() {
+      if (spawnInterval) clearInterval(spawnInterval);
+      spawnInterval = setInterval(() => {
+        if (Math.random() > 0.25) spawnNotification();
+        if (Math.random() > 0.7) setTimeout(() => spawnNotification(), 350);
+      }, 3500);
+    }
+
+    // =============================
+    // SETUP FLOW
+    // =============================
+    function selectDevice(device) {
+      selectedDevice = device;
+      optionPhone.classList.toggle('selected', device === 'phone');
+      optionPC.classList.toggle('selected', device === 'pc');
+      startBtn.disabled = false;
+    }
+
+    function startGame() {
+      if (!selectedDevice) return;
+
+      currentMode = selectedDevice;
+
+      setupScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+
+      if (currentMode === 'phone') {
+        phoneFrame.classList.remove('hidden');
+        pcFrame.classList.add('hidden');
+      } else {
+        pcFrame.classList.remove('hidden');
+        phoneFrame.classList.add('hidden');
+      }
+
+      renderAppsForMode();
+
+      score = 0;
+      scoreDisplay.textContent = '0';
+      feedbackMsg.innerHTML = '<i class="bi bi-lightbulb me-1"></i>Tap the correct button on notifications!';
+      feedbackMsg.style.color = 'var(--logo-text-blue)';
+      clearAllNotifications();
+      notifCounter = 0;
+      activeNotifications = [];
+
+      gameActive = true;
+      startGameLoop();
+      setTimeout(() => spawnNotification(), 1200);
+    }
+
+    // =============================
+    // EVENT LISTENERS
+    // =============================
+    optionPhone.addEventListener('click', () => selectDevice('phone'));
+    optionPC.addEventListener('click', () => selectDevice('pc'));
+    startBtn.addEventListener('click', startGame);
+
+    window.addEventListener('beforeunload', () => {
+      if (spawnInterval) clearInterval(spawnInterval);
+    });
+
+  })();
+</script>
+</body>
+</html>
