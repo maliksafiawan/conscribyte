@@ -923,7 +923,7 @@
     function startGameLoop() {
       if (spawnInterval) clearInterval(spawnInterval);
       spawnInterval = setInterval(() => {
-        if (Math.random() > 0.25) spawnNotification();
+        if (Math.random() > 0.25) spawnNotification(), 500;
         if (Math.random() > 0.7) setTimeout(() => spawnNotification(), 350);
       }, 3500);
     }
